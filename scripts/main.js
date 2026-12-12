@@ -100,7 +100,9 @@ function details(d) {
 }
 
 function project(p) {
-  const title = el("h3", {}, p.links?.length ? link({ href: p.links[0].href, label: p.title }) : p.title);
+  // The title opens the first link visitors can actually see, so private repos are skipped.
+  const main = p.links?.find(l => !l.private);
+  const title = el("h3", {}, main ? link({ href: main.href, label: p.title }) : p.title);
   if (p.compact) {
     return el("article", { class: "compact", id: p.id }, [title, byline(p), el("p", { class: "finding" }, p.finding), links(p)]);
   }

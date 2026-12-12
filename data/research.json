@@ -287,6 +287,67 @@
           }
         },
         {
+          "id": "parallel-denoising",
+          "title": "Parallel Denoising for Vision-Language-Action Robot Policies",
+          "when": "Team project · Fall 2026",
+          "finding": "Robot policies like π0 plan each move through 10 denoising steps, one after another. We ran several steps at once on the GPU with our own CUDA kernels, and measured when that really makes the robot faster.",
+          "stats": [
+            {
+              "value": "3.1×",
+              "label": "faster full-size π0 action expert from our attention kernel, 93 to 30 ms"
+            },
+            {
+              "value": "1.0–1.24×",
+              "label": "further gain from running the steps in parallel, starting from noise"
+            }
+          ],
+          "media": {
+            "type": "chart",
+            "title": "Speedup from running steps in parallel",
+            "note": "Small model on an RTX 4000 Ada, against our fastest one-at-a-time run.",
+            "max": 4,
+            "unit": "×",
+            "decimals": 2,
+            "bars": [
+              {
+                "label": "From noise, accurate",
+                "value": 1.07,
+                "ours": true
+              },
+              {
+                "label": "From noise, loose tolerance",
+                "value": 1.28,
+                "ours": true
+              },
+              {
+                "label": "From the last answer, best case, 5 steps",
+                "value": 2.89,
+                "ours": true
+              },
+              {
+                "label": "From the last answer, best case, 10 steps",
+                "value": 3.65,
+                "ours": true
+              }
+            ]
+          },
+          "details": {
+            "points": [
+              "The method is Picard iteration: guess the next few steps, run them all in one batched call, correct them together with a prefix sum, and repeat until they stop changing.",
+              "My part was the parallel sampler on the GPU: the prefix sum, the convergence check, a fused update kernel and the warm start. It adds only about 3% to the time of the model calls alone.",
+              "Batching is cheap, since 5 steps cost about 1.7 single steps. But a trained π0 still needs 5 to 8 rounds, which leaves little to gain when there are only 10 steps.",
+              "Starting from the robot's previous answer helps most when the scene has barely changed. With a 1% error limit on every frame, the safe gain drops to 1.1 to 1.25×."
+            ]
+          },
+          "links": [
+            {
+              "label": "Code (private repo)",
+              "href": "https://github.com/msritian/parallel-denoising-vla",
+              "private": true
+            }
+          ]
+        },
+        {
           "id": "fall-recovery",
           "title": "Learning to Get Back Up: Fall Recovery for a Legged Robot",
           "when": "Fall 2026",
