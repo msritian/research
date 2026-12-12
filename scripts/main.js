@@ -1,4 +1,4 @@
-// Everything on the page comes from data/research.json and data/reading.json.
+// Everything on the page comes from data/research.json.
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ICON = {
   play: "M8 5v14l11-7z",
@@ -131,25 +131,16 @@ function renderResearch(data) {
   }
 }
 
-function renderReading(items) {
-  document.getElementById("reading-list").append(...items.map(r => el("li", {}, [
-    link({ href: r.href, label: r.title }),
-    el("span", { class: "muted small" }, [r.authors.join(", "), r.source, r.year].join(" · "))
-  ])));
-}
-
 async function boot() {
   try {
-    const [profile, research, reading] = await Promise.all([
+    const [profile, research] = await Promise.all([
       loadJSON("data/profile.json"),
-      loadJSON("data/research.json"),
-      loadJSON("data/reading.json").catch(() => [])
+      loadJSON("data/research.json")
     ]);
     if (profile.avatar) document.getElementById("avatar").src = profile.avatar;
     document.getElementById("year").textContent = new Date().getFullYear();
     document.getElementById("footer-links").append(...profile.links.filter(l => l.label !== "Alt Email").map(link));
     renderResearch(research);
-    renderReading(reading);
     // The content arrives after load, so send deep links to the right project now.
     if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   } catch (e) {
