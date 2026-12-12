@@ -8,7 +8,7 @@
         {
           "id": "gaussbridge",
           "title": "GaussBridge: Gaussian World Models for Diverse Start-to-Goal 4D Trajectory Generation",
-          "when": "Team project · Fall 2026",
+          "when": "Fall 2026",
           "finding": "Show it a scene before and after something happened, and it generates many realistic ways it could have happened, each as a full 3D world you can view from any camera.",
           "stats": [
             {
@@ -219,7 +219,7 @@
         {
           "id": "misjudge",
           "title": "Misjudge or Misrespond? Why Domain-Randomized Walking Robots Fall",
-          "when": "Team project · Fall 2026",
+          "when": "Fall 2026",
           "finding": "When a walking robot falls on slippery ground or with weak motors, did it misread the conditions, or read them correctly and still react badly? Mostly the second, and that points to a fix without retraining.",
           "stats": [
             {
@@ -289,7 +289,7 @@
         {
           "id": "parallel-denoising",
           "title": "Parallel Denoising for Vision-Language-Action Robot Policies",
-          "when": "Team project · Fall 2026",
+          "when": "Fall 2026",
           "finding": "Robot policies like π0 plan each move through 10 denoising steps, one after another. We ran several steps at once on the GPU with our own CUDA kernels, and measured when that really makes the robot faster.",
           "stats": [
             {
@@ -398,7 +398,7 @@
         {
           "id": "sparsezip",
           "title": "SparseZip: Text-Aware Visual Token Selection and Compression for Efficient Vision-Language Model Inference",
-          "when": "Team project · Fall 2025",
+          "when": "Fall 2025",
           "finding": "Vision-language models process many image tokens they don't need. SparseZip keeps the ones that matter for the question and merges the rest, with no training.",
           "stats": [
             {
@@ -466,7 +466,7 @@
         {
           "id": "diffusion-lm",
           "title": "Beyond Left-to-Right: Diffusion and Auto-Regressive Models for Code Infilling",
-          "when": "Team project · Feb 2026",
+          "when": "Feb 2026",
           "finding": "A small model that writes code by denoising passes more tests than one its size that writes left to right. Combining the two beats a 3B model.",
           "stats": [
             {
@@ -577,7 +577,7 @@
         {
           "id": "single-photon",
           "title": "Single Photon Challenge: One Clean Image from 1,024 Noisy Frames",
-          "when": "Team project · 2026",
+          "when": "2026",
           "finding": "A single-photon camera captures a burst of extremely noisy frames of a moving scene. We align them for motion, then a conditional diffusion model restores the detail.",
           "links": [
             {
@@ -641,7 +641,7 @@
         {
           "id": "market-prediction",
           "title": "Market Prediction with Vision-Language Models",
-          "when": "Team project · Ongoing",
+          "when": "Ongoing",
           "finding": "Can an AI agent forecast real events well enough to trade on them? We built a simulator that replays real prediction markets day by day, and a pipeline that trains a model to search the news before it answers.",
           "links": [
             {
