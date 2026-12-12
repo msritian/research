@@ -1,60 +1,549 @@
-[
-  {
-    "title": "SparseZip: Text-Aware Visual Token Selection and Compression for Efficient Vision-Language Model Inference",
-    "status": "COMPLETED",
-    "when": "Sept 2025",
-    "org": "University of Wisconsin–Madison",
-    "summary": "Text-aware visual token pruning and compression to speed up VLM inference without hurting accuracy.",
-    "links": [
-      { "label": "GitHub", "href": "https://github.com/msritian/VisionZip-exp" },
-      { "label": "Report", "href": "https://drive.google.com/file/d/1vT8eoPMsxyjswNRG53QoFUprbrldSyJ8/view" },
-      { "label": "Blog", "href": "https://medium.com/@mittalshivam003/sparsezip-making-vision-language-models-faster-without-losing-intelligence-d5a4197001f9" }
-    ],
-    "sort": 100
-  },
-  {
-    "title": "PolyMarket Prediction",
-    "status": "ONGOING",
-    "when": "Jan 2026",
-    "org": "University of Wisconsin–Madison",
-    "summary": "PolyMarket Prediction, focused on benchmarking, custom verifiers, Reinforcement Learning Fine Tuning, LLM based search and Agentic AI",
-    "links": [
-      { "label": "GitHub", "href": "https://github.com/msritian/Research-Lookahead-AI" }
-    ],
-    "sort": 90
-  },
-  {
-    "title": "Single Photon Challenge: Image Reconstruction from Noisy Single-Photon Camera Frames",
-    "status": "ONGOING",
-    "when": "Nov 2025",
-    "org": "University of Wisconsin–Madison",
-    "summary": "Reconstructing high-quality images from extremely noisy single-photon camera frames using RNNs, Stable Diffusion, VAEs, and GANs.",
-    "links": [
-      { "label": "GitHub", "href": "https://github.com/msritian/single_photon_challenge/tree/feature/shivam" }
-    ],
-    "sort": 80
-  },
-  {
-    "title": "Diffusion Language Models: Practical Differences vs. Auto-Regressive Foundation Models",
-    "status": "COMPLETED",
-    "when": "Feb 2026",
-    "org": "University of Wisconsin–Madison",
-    "summary": "Investigating practical differences between diffusion-based and auto-regressive foundation models, and improving generative capabilities of diffusion LLMs.",
-    "pdf": "assets/Foundation_Models_Project.pdf",
-    "links": [
-      { "label": "GitHub", "href": "https://github.com/msritian/Diffusion-Language-Models" }
-    ],
-    "sort": 70
-  },
-  {
-    "title": "RLVR-World: Training World Models with Reinforcement Learning",
-    "status": "COMPLETED",
-    "when": "Oct 2025",
-    "org": "University of Wisconsin–Madison",
-    "summary": "Exploring end-to-end training of compact world models with reinforcement learning for efficient planning and control.",
-    "links": [
-      { "label": "Slides", "href": "https://docs.google.com/presentation/d/1-JXULUzX53kgfzDTsS6il3OSlgE-KndT/edit?usp=sharing&ouid=111648979739882727497&rtpof=true&sd=true" }
-    ],
-    "sort": 60
-  }
-]
+{
+  "intro": "I study how robots can imagine what happens next, notice when that imagination is wrong, and act well when they only see part of the world. I also work on making vision and language models faster and more capable.",
+  "themes": [
+    {
+      "id": "world-models",
+      "title": "World models",
+      "projects": [
+        {
+          "id": "gaussbridge",
+          "title": "GaussBridge: Gaussian World Models for Diverse Start-to-Goal 4D Trajectory Generation",
+          "when": "Team project · Fall 2026",
+          "finding": "Show it a scene before and after something happened, and it generates many realistic ways it could have happened, each as a full 3D world you can view from any camera.",
+          "stats": [
+            {
+              "value": "2% → 82%",
+              "label": "robot policy success on PickCube after adding 100 generated motions to 10 real demos"
+            },
+            {
+              "value": "~1 s",
+              "label": "to sample the motions, once the scene is rebuilt (20 to 30 minutes)"
+            }
+          ],
+          "media": {
+            "type": "video",
+            "src": "assets/media/gauss-stack.mp4",
+            "poster": "assets/media/gauss-stack.jpg",
+            "width": 768,
+            "height": 768,
+            "alt": "Nine robot arms stacking a red cube on a green one, each along a different path",
+            "caption": "Same start, same goal. Top left is the motion planner; the other eight motions are generated."
+          },
+          "links": [
+            {
+              "label": "Report",
+              "href": "https://github.com/msritian/4D-GuassBridge/blob/main/report/main.pdf"
+            },
+            {
+              "label": "Code",
+              "href": "https://github.com/msritian/4D-GuassBridge"
+            }
+          ],
+          "details": {
+            "points": [
+              "The method separates how things look from how they move. The scene is rebuilt once as 3D Gaussians, one set per rigid part, and a flow-matching transformer generates the path of every moving part with the start and end held fixed.",
+              "My part was the motion model: its dataset, transformer, training, sampling with checks, metrics and baselines, and the generated data used to train the robot policy.",
+              "On StackCube, which is harder, data from the motion planner still trains a better policy than ours."
+            ],
+            "chart": {
+              "title": "Policy success on PickCube",
+              "max": 100,
+              "unit": "%",
+              "bars": [
+                {
+                  "label": "10 real demos",
+                  "value": 2
+                },
+                {
+                  "label": "10 real + 100 generated by our model",
+                  "value": 82,
+                  "ours": true
+                },
+                {
+                  "label": "10 real + 100 from a motion planner",
+                  "value": 81
+                },
+                {
+                  "label": "100 real demos",
+                  "value": 80
+                }
+              ]
+            },
+            "figure": {
+              "src": "assets/media/gauss-teaser.webp",
+              "width": 1141,
+              "height": 396,
+              "alt": "Three generated motions from start to end with depth, part labels and optical flow",
+              "caption": "Three generated motions for one start and end. Depth, part labels and optical flow come with every frame."
+            }
+          }
+        },
+        {
+          "id": "hallucination",
+          "title": "Hallucination-Resistant Latent World Models",
+          "when": "Ongoing",
+          "finding": "A robot that plans with a learned world model can be fooled by its own imagination. Its own critic can catch this, with no extra models.",
+          "stats": [
+            {
+              "value": "0.815",
+              "label": "AUROC at spotting hallucinated steps, against 0.760 for a learned four-model ensemble"
+            },
+            {
+              "value": "0",
+              "label": "extra models, where the ensembles need four"
+            }
+          ],
+          "media": {
+            "type": "chart",
+            "title": "Spotting hallucinated steps",
+            "decimals": 3,
+            "note": "AUROC over 11 trained robots. 0.5 is guessing, 1 is perfect.",
+            "max": 1,
+            "bars": [
+              {
+                "label": "Ours",
+                "value": 0.815,
+                "ours": true
+              },
+              {
+                "label": "Learned ensemble, 4 extra models",
+                "value": 0.76
+              },
+              {
+                "label": "MOBILE-style, 4 extra models",
+                "value": 0.685
+              },
+              {
+                "label": "Dynamics ensemble, 4 extra models",
+                "value": 0.673
+              },
+              {
+                "label": "Critic disagreement",
+                "value": 0.636
+              },
+              {
+                "label": "ELVIS-style",
+                "value": 0.413
+              }
+            ]
+          },
+          "links": [
+            {
+              "label": "Summary",
+              "href": "https://github.com/msritian/Hallucination-Resistant-Latent-World-Models/blob/main/docs/meeting/research_summary.md"
+            },
+            {
+              "label": "Code",
+              "href": "https://github.com/msritian/Hallucination-Resistant-Latent-World-Models"
+            }
+          ],
+          "details": {
+            "points": [
+              "A critic trained only on real experience should satisfy the Bellman equation. When an imagined step breaks it, the value has jumped with no reward to explain why, and that step is probably wrong.",
+              "A small learned reader combines these consistency signals into one probability per imagined step. It is tested against the real simulator on four ManiSkill3 tasks with TD-MPC2.",
+              "I am now studying when catching these errors leads to better control."
+            ],
+            "figure": {
+              "src": "assets/media/imagination.webp",
+              "width": 1600,
+              "height": 288,
+              "alt": "Four charts comparing imagined and simulated reward, object height and goal distance, with the Bellman residual",
+              "caption": "The model imagines lifting an object to 25 cm and delivering it. In reality it never leaves the table. The anchored Bellman residual (right) rises from the second step."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "robot-learning",
+      "title": "Robot learning",
+      "projects": [
+        {
+          "id": "person-following",
+          "title": "Humanoid Person Following and Social Navigation",
+          "when": "Ongoing",
+          "finding": "A walking Booster K1 follows one person through a crowded building, isn't fooled by someone in a similar shirt, and goes looking when the person disappears.",
+          "stats": [
+            {
+              "value": "2.33 → 0.10",
+              "label": "switches to the wrong person per 60-second episode"
+            },
+            {
+              "value": "75%",
+              "label": "of lost targets found again, against 40% for stopping to scan"
+            }
+          ],
+          "media": {
+            "type": "video",
+            "src": "assets/media/k1-follow.mp4",
+            "poster": "assets/media/k1-follow.jpg",
+            "width": 640,
+            "height": 360,
+            "alt": "A small humanoid robot follows a person in a purple shirt down a hospital corridor while a look-alike walks nearby",
+            "caption": "The target is marked in red, with a look-alike in the same purple shirt nearby. Inset: the robot's own camera."
+          },
+          "links": [
+            {
+              "label": "Code and videos",
+              "href": "https://github.com/msritian/Robot-locomotion-social-navigation"
+            }
+          ],
+          "details": {
+            "points": [
+              "The robot walks on its own reinforcement-learning policy, trained in Isaac Lab with 4,096 robots in parallel. A separate brain tracks people, predicts where the target is heading and plans around obstacles.",
+              "It remembers what the target looks like, but only updates that memory when the match is confident and nobody else is close.",
+              "All results are in simulation, with synthetic human motion. Steering toward the predicted position helped only a little overall."
+            ],
+            "chart": {
+              "title": "Wrong-person switches per episode, lower is better",
+              "max": 2.33,
+              "decimals": 2,
+              "bars": [
+                {
+                  "label": "Tracker ID only",
+                  "value": 2.33
+                },
+                {
+                  "label": "Appearance memory, always updated",
+                  "value": 0.55
+                },
+                {
+                  "label": "Appearance memory, gated (ours)",
+                  "value": 0.1,
+                  "ours": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "misjudge",
+          "title": "Misjudge or Misrespond? Why Domain-Randomized Walking Robots Fall",
+          "when": "Team project · Fall 2026",
+          "finding": "When a walking robot falls on slippery ground or with weak motors, did it misread the conditions, or read them correctly and still react badly? Mostly the second, and that points to a fix without retraining.",
+          "stats": [
+            {
+              "value": "~6%",
+              "label": "of falls outside the training range go away when the robot is told the exact conditions"
+            },
+            {
+              "value": "84–89%",
+              "label": "of the benefit of always walking slowly, by slowing down only when conditions look hard"
+            }
+          ],
+          "media": {
+            "type": "chart",
+            "title": "Falls outside the training range",
+            "note": "Unitree Go1 in simulation, walking straight. Lower is better.",
+            "max": 60,
+            "unit": "%",
+            "decimals": 1,
+            "bars": [
+              {
+                "label": "Low friction, full speed",
+                "value": 54.8
+              },
+              {
+                "label": "Low friction, supervisor (ours)",
+                "value": 43.6,
+                "ours": true
+              },
+              {
+                "label": "Low friction, always slow",
+                "value": 42.2
+              },
+              {
+                "label": "Weak motors, full speed",
+                "value": 36.4
+              },
+              {
+                "label": "Weak motors, supervisor (ours)",
+                "value": 25.5,
+                "ours": true
+              },
+              {
+                "label": "Weak motors, always slow",
+                "value": 23.5
+              }
+            ]
+          },
+          "links": [
+            {
+              "label": "Report",
+              "href": "https://github.com/CS839RL/misjudge-or-misrespond/blob/main/report/main.pdf"
+            },
+            {
+              "label": "Code",
+              "href": "https://github.com/CS839RL/misjudge-or-misrespond"
+            }
+          ],
+          "details": {
+            "points": [
+              "The robot never observes friction, payload or motor strength. It has to infer them from how its own body has been moving, and a fall can come from a wrong estimate or a wrong response.",
+              "We tested this directly by replacing the robot's estimate with the true value. We also probed the policy's layers and replayed every fall exactly from a saved simulator state, more than 7,000 of them with no failed replays.",
+              "My part was motor strength, the one property where the estimate really is wrong just before a fall. There, making the estimate more cautious also cuts falls, from 50.6% to 45.9%.",
+              "The supervisor reads the robot's own estimate and slows it down when conditions look hard. It can't catch falls in the first second, before that estimate settles."
+            ]
+          }
+        },
+        {
+          "id": "fall-recovery",
+          "title": "Learning to Get Back Up: Fall Recovery for a Legged Robot",
+          "when": "Fall 2026",
+          "finding": "A simulated four-legged robot learns to get back on its feet after a fall, including on rubble it never saw in training.",
+          "stats": [
+            {
+              "value": "99%",
+              "label": "recovery with SAC over 500 new test episodes"
+            },
+            {
+              "value": "17%",
+              "label": "with PPO, even with five times the training data"
+            }
+          ],
+          "media": {
+            "type": "video",
+            "src": "assets/media/ant-recovery.mp4",
+            "poster": "assets/media/ant-recovery.jpg",
+            "width": 640,
+            "height": 480,
+            "alt": "A four-legged simulated robot rolls back onto its feet on flat, bumpy and sloped ground",
+            "caption": "One policy recovering on different ground."
+          },
+          "links": [
+            {
+              "label": "Report",
+              "href": "https://github.com/msritian/robot-recovery/blob/main/report/report.pdf"
+            },
+            {
+              "label": "Code",
+              "href": "https://github.com/msritian/robot-recovery"
+            }
+          ],
+          "details": {
+            "points": [
+              "I built the environment for the MuJoCo Ant: rough terrain, drops, shoves and random physics, with only the sensor readings a real robot would have.",
+              "Getting up the first time is rare. SAC can replay that success many times, while PPO uses it for one update and then discards it.",
+              "The SAC policies also handle ice and 3 m drops. They mostly fail when two legs stop working or the motors are very weak."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "vision-language",
+      "title": "Vision and language",
+      "projects": [
+        {
+          "id": "sparsezip",
+          "title": "SparseZip: Text-Aware Visual Token Selection and Compression for Efficient Vision-Language Model Inference",
+          "when": "Team project · Fall 2025",
+          "finding": "Vision-language models process many image tokens they don't need. SparseZip keeps the ones that matter for the question and merges the rest, with no training.",
+          "stats": [
+            {
+              "value": "36%",
+              "label": "lower latency on MME"
+            },
+            {
+              "value": "−2 pts",
+              "label": "accuracy on POPE, from 85.7% to 83.7%"
+            }
+          ],
+          "media": {
+            "type": "chart",
+            "title": "Latency saved over LLaVA-1.5",
+            "max": 50,
+            "unit": "%",
+            "bars": [
+              {
+                "label": "MME",
+                "value": 36,
+                "ours": true
+              },
+              {
+                "label": "POPE",
+                "value": 19,
+                "ours": true
+              },
+              {
+                "label": "DocVQA",
+                "value": 11,
+                "ours": true
+              }
+            ]
+          },
+          "links": [
+            {
+              "label": "Report",
+              "href": "https://drive.google.com/file/d/1vT8eoPMsxyjswNRG53QoFUprbrldSyJ8/view"
+            },
+            {
+              "label": "Blog",
+              "href": "https://medium.com/@mittalshivam003/sparsezip-making-vision-language-models-faster-without-losing-intelligence-d5a4197001f9"
+            },
+            {
+              "label": "Code",
+              "href": "https://github.com/msritian/VisionZip-exp"
+            }
+          ],
+          "details": {
+            "points": [
+              "Each image token is scored by attention, local detail and redundancy, combined with how relevant it is to the text.",
+              "The number of tokens kept changes with the image: complex images keep more, simple ones keep fewer.",
+              "The remaining tokens are clustered and merged, so their information isn't simply thrown away."
+            ],
+            "figure": {
+              "src": "assets/media/sparsezip.webp",
+              "alt": "Flow chart of SparseZip from input image through scoring, selection and merging to the language model",
+              "caption": "The SparseZip pipeline.",
+              "narrow": true
+            }
+          }
+        },
+        {
+          "id": "diffusion-lm",
+          "title": "Beyond Left-to-Right: Diffusion and Auto-Regressive Models for Code Infilling",
+          "when": "Team project · Feb 2026",
+          "finding": "A small model that writes code by denoising passes more tests than one its size that writes left to right. Combining the two beats a 3B model.",
+          "stats": [
+            {
+              "value": "80.5%",
+              "label": "of tests passed by our combined model, against 75.6% for StarCoder2 3B"
+            },
+            {
+              "value": "2 × 0.5B",
+              "label": "parameters in the combined model"
+            }
+          ],
+          "media": {
+            "type": "chart",
+            "title": "HumanEval-Infill, tests passed",
+            "max": 100,
+            "unit": "%",
+            "decimals": 1,
+            "bars": [
+              {
+                "label": "Combined (ours), 2 × 0.5B",
+                "value": 80.5,
+                "ours": true
+              },
+              {
+                "label": "Open-dCoder, diffusion, 0.5B",
+                "value": 76.5
+              },
+              {
+                "label": "StarCoder2, 3B",
+                "value": 75.6
+              },
+              {
+                "label": "Qwen2.5-Coder, 0.5B",
+                "value": 74.2
+              }
+            ]
+          },
+          "links": [
+            {
+              "label": "Report",
+              "href": "assets/Foundation_Models_Project.pdf"
+            },
+            {
+              "label": "Code",
+              "href": "https://github.com/msritian/Diffusion-Language-Models"
+            }
+          ],
+          "details": {
+            "points": [
+              "Both models answer, and the answer with the lower perplexity wins.",
+              "Larger left-to-right models are still strong: Qwen2.5-Coder 1.5B reaches 80.3% on its own.",
+              "On exact-match infilling (SantaCoder-FIM), Qwen 0.5B stays ahead of the diffusion model, 64.9% against 56.0%."
+            ]
+          }
+        },
+        {
+          "id": "single-photon",
+          "title": "Single Photon Challenge: One Clean Image from 1,024 Noisy Frames",
+          "when": "Team project · 2026",
+          "finding": "A single-photon camera captures a burst of extremely noisy frames of a moving scene. We align them for motion, then a conditional diffusion model restores the detail.",
+          "links": [
+            {
+              "label": "Project site",
+              "href": "https://sites.google.com/wisc.edu/computer-vision-spc/home"
+            }
+          ],
+          "stats": [
+            {
+              "value": "13.6 → 25.4 dB",
+              "label": "PSNR, from a simple sum of frames to motion compensation plus diffusion"
+            },
+            {
+              "value": "0.94 → 0.19",
+              "label": "perceptual error (LPIPS), lower is better"
+            }
+          ],
+          "media": {
+            "type": "chart",
+            "title": "Reconstruction quality",
+            "note": "PSNR in dB. Higher is better.",
+            "max": 30,
+            "decimals": 1,
+            "bars": [
+              {
+                "label": "ConvLSTM",
+                "value": 26.5,
+                "ours": true
+              },
+              {
+                "label": "Motion compensation + diffusion",
+                "value": 25.4,
+                "ours": true
+              },
+              {
+                "label": "Simple sum + diffusion",
+                "value": 24.4
+              },
+              {
+                "label": "Motion compensation only",
+                "value": 24.2
+              },
+              {
+                "label": "Simple sum + GAN",
+                "value": 24.1
+              },
+              {
+                "label": "Simple sum of 16 frames",
+                "value": 13.6
+              }
+            ]
+          },
+          "details": {
+            "points": [
+              "Adding more frames reduces noise but blurs anything that moves, so the frames are aligned block by block before they are combined.",
+              "The second stage builds on Stable Diffusion 2.1, conditioned on the combined image.",
+              "No method wins everywhere. ConvLSTM has the best PSNR, while motion compensation plus diffusion has the best structural similarity (MS-SSIM 0.899)."
+            ]
+          }
+        },
+        {
+          "id": "market-prediction",
+          "title": "Market Prediction with Vision-Language Models",
+          "when": "Team project · Ongoing",
+          "compact": true,
+          "finding": "A simulator that tests whether AI agents can trade real prediction markets day by day, reading news and price charts while strict time cutoffs keep the future hidden. It is a testbed for post-training, reinforcement learning and agentic AI.",
+          "links": [
+            {
+              "label": "Code",
+              "href": "https://github.com/msritian/Research-Lookahead-AI"
+            }
+          ]
+        },
+        {
+          "id": "video-retrieval",
+          "title": "Adaptive Multimodal Embeddings for Personalized Video Retrieval",
+          "when": "Ongoing",
+          "compact": true,
+          "finding": "Learning embeddings that adapt to a person, to find the segments of a video that matter to them."
+        }
+      ]
+    }
+  ]
+}

@@ -2,58 +2,59 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Shivam Mittal — Research</title>
+  <title>Research | Shivam Mittal</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Publications, projects, and research artifacts." />
+  <meta name="description" content="Research by Shivam Mittal at UW–Madison: world models, robot learning, and efficient vision and language models. Includes GaussBridge, SparseZip and hallucination-resistant world models." />
   <meta name="color-scheme" content="light dark" />
-  <meta property="og:title" content="Shivam Mittal — Research" />
-  <meta property="og:description" content="Publications, projects, and research artifacts." />
+  <link rel="canonical" href="https://msritian.github.io/research/" />
+  <meta property="og:title" content="Shivam Mittal, Research" />
+  <meta property="og:description" content="World models, robot learning, and efficient vision and language models." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://msritian.github.io/research/" />
-  <meta property="og:image" content="assets/og-image.png" />
+  <meta property="og:image" content="https://msritian.github.io/research/assets/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="preload" as="fetch" href="data/profile.json" crossorigin="anonymous" />
+  <link rel="preload" as="fetch" href="data/research.json" crossorigin="anonymous" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="top-bar">
-    <a class="back" href="https://msritian.github.io/">← Back to Home</a>
-  </header>
-  <div class="bar-divider"></div>
-
-  <div class="layout">
-    <main class="content">
-      <div class="columns">
-        <section id="projects" class="section">
-          <h2 class="xl">Explore my research projects and academic work</h2>
-          <div id="proj-filters" class="filters tabs"></div>
-          <div id="proj-grid" class="grid"></div>
-        </section>
-
-        <section id="external" class="section">
-          <h2>External research papers & notes</h2>
-          <div class="subsection">
-            <h3>Currently Reading</h3>
-            <ul id="reading-current" class="pill-list"></ul>
-          </div>
-          <div class="subsection">
-            <h3>Read</h3>
-            <ul id="reading-read" class="pill-list"></ul>
-          </div>
-        </section>
-      </div>
-    </main>
-  </div>
-
-  <!-- Modal PDF viewer -->
-  <div id="pdf-modal" class="modal" aria-hidden="true" role="dialog" aria-label="Document viewer">
-    <div class="modal-backdrop" data-close></div>
-    <div class="modal-dialog" role="document">
-      <button class="modal-close" aria-label="Close" data-close>×</button>
-      <iframe id="pdf-frame" title="PDF" src="" loading="lazy"></iframe>
+  <header class="header">
+    <div class="container header-inner">
+      <a class="profile-mini" href="https://msritian.github.io/">
+        <img id="avatar" class="avatar" src="assets/avatar-placeholder.svg" width="36" height="36" alt="" />
+        <span><span class="name">Shivam Mittal</span><span class="muted small">Madison, WI, USA</span></span>
+      </a>
+      <nav class="top-nav" aria-label="Main">
+        <a href="https://msritian.github.io/">Home</a>
+        <a href="#top" aria-current="page">Research</a>
+        <a href="https://msritian.github.io/#contact">Contact</a>
+      </nav>
     </div>
-  </div>
+  </header>
 
+  <main class="container" id="top">
+    <section class="intro">
+      <h1>Research</h1>
+      <p id="intro"></p>
+      <nav id="theme-nav" class="theme-nav" aria-label="Research areas"></nav>
+    </section>
+
+    <div id="themes"></div>
+
+    <section id="reading" class="theme">
+      <h2>Papers I'm reading</h2>
+      <ul id="reading-list" class="reading"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>© <span id="year">2026</span> Shivam Mittal</span>
+      <span id="footer-links" class="footer-links"></span>
+    </div>
+  </footer>
+
+  <noscript><p class="container">This page needs JavaScript. The same projects are on <a href="https://github.com/msritian">GitHub</a>.</p></noscript>
   <script src="scripts/main.js" defer></script>
 </body>
 </html>

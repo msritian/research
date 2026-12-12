@@ -1,28 +1,22 @@
-# Research site — Shivam Mittal
+# Research page
 
-Publications and research projects. Minimal static site.
+https://msritian.github.io/research/
 
-## Local preview
-- Open `index.html` in your browser.
+A static page with no build step. GitHub Pages serves it from the `gh-pages` branch.
 
-## Update content
-- Edit `data/research.json`. Each item supports:
-  - `title` (string)
-  - `authors` (array of strings)
-  - `venue` (string)
-  - `year` (number)
-  - `links` (array of `{ label, href }`)
-  - `summary` (string, optional)
+| File | What it holds |
+|---|---|
+| `data/research.json` | The intro, research areas and every project |
+| `data/reading.json` | Papers being read |
+| `data/profile.json` | Avatar and footer links |
+| `assets/media/` | Clips and figures |
 
-Example:
-{
-  "title": "Your Paper Title",
-  "authors": ["Shivam Mittal", "Coauthor"],
-  "venue": "Conference",
-  "year": 2025,
-  "links": [{ "label": "Paper", "href": "https://arxiv.org/abs/..." }],
-  "summary": "One-line abstract or key result."
-}
+## Add a project
 
-## Deploy on GitHub Pages
-This repository will be served at `https://msritian.github.io/research/`. Use the workflow below or enable Pages in Settings.
+Add an entry to `projects` under a theme in `data/research.json`. With `"compact": true` it only needs `id`, `title`,
+`when` and `finding`. A full entry also takes `stats`, `links`, `media` (a `video` or a `chart`) and
+`details`. Each project can be linked directly, for example `/research/#gaussbridge`.
+
+## Preview
+
+Run `python3 -m http.server` here and open http://localhost:8000.

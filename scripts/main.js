@@ -1,3 +1,10 @@
+// Everything on the page comes from data/research.json and data/reading.json.
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ICON = {
+  play: "M8 5v14l11-7z",
+  pause: "M7 5h4v14H7zM13 5h4v14h-4z"
+};
+
 async function loadJSON(path) {
   const res = await fetch(path);
   if (!res.ok) throw new Error(`Failed to load ${path}`);
@@ -7,140 +14,126 @@ async function loadJSON(path) {
 function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
-    if (k === "class") node.className = v;
-    else if (k === "html") node.innerHTML = v;
-    else if (k === "href" || k === "target" || k === "rel") node.setAttribute(k, v);
-    else node.setAttribute(k, v);
+    if (v === undefined || v === null || v === false) continue;
+    node.setAttribute(k, v === true ? "" : v);
   }
-  const kids = Array.isArray(children) ? children : [children];
-  kids.filter(Boolean).forEach(c => node.append(c.nodeType ? c : document.createTextNode(c)));
+  node.append(...[children].flat().filter(c => c !== null && c !== undefined && c !== ""));
   return node;
 }
 
-function renderSocialLinks(links) {
-  const container = document.getElementById("social-links");
-  if (!container) return;
-  container.innerHTML = "";
-  (links || []).forEach(l => {
-    const a = el("a", { href: l.href, target: "_blank", rel: "noopener noreferrer" }, l.label);
-    container.append(a);
-  });
+function link({ href, label }) {
+  const external = /^https?:/.test(href) || href.endsWith(".pdf");
+  return el("a", { href, target: external && "_blank", rel: external && "noopener noreferrer" }, label);
 }
 
-function makeTagFilters(items, key, onChange) {
-  const allTags = new Set(items.flatMap(i => i.tags || []));
-  const filters = document.getElementById(key + "-filters") || document.getElementById(key + "-filters") || document.getElementById(key + "-filters");
-  const host = document.getElementById(key + "-filters") || document.getElementById("proj-filters");
-  if (!host) return;
-  host.innerHTML = "";
-  if (!allTags.size) return;
-  const allBtn = el("button", { class: "filter active" }, "All");
-  allBtn.addEventListener("click", () => {
-    host.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
-    allBtn.classList.add("active");
-    onChange(null);
-  });
-  host.append(allBtn);
-  allTags.forEach(tag => {
-    const b = el("button", { class: "filter" }, tag);
-    b.addEventListener("click", () => {
-      host.querySelectorAll(".filter").forEach(x => x.classList.remove("active"));
-      b.classList.add("active");
-      onChange(tag);
-    });
-    host.append(b);
-  });
+function byline(p) {
+  return el("p", { class: "byline" }, p.when || "");
 }
 
-function renderProjects(items) {
-  const grid = document.getElementById("proj-grid");
-  function draw(filterTag) {
-    grid.innerHTML = "";
-    (items || [])
-      .filter(p => !filterTag || (p.tags || []).includes(filterTag))
-      .sort((a,b) => (b.sort || 0) - (a.sort || 0))
-      .forEach(p => {
-        const h3 = el("h3", {}, p.title || "Untitled");
-        const meta = el("div", { class: "meta" }, [p.status ? p.status : "", p.when ? ` • ${p.when}` : "", p.org ? ` • ${p.org}` : ""].filter(Boolean).join(""));
-        const body = p.summary ? el("p", {}, p.summary) : null;
-        const tags = el("div", { class: "badges" }, (p.tags || []).map(t => el("span", { class: "badge" }, t)));
-        const actions = el("div", { class: "actions" });
-        if (p.pdf) {
-          const viewBtn = el("a", { href: "#", class: "view-link" }, "Report");
-          viewBtn.addEventListener("click", e => { e.preventDefault(); openPdfModal(p.pdf); });
-          actions.append(viewBtn);
-        }
-        (p.links || []).forEach(l => {
-          actions.append(el("a", { href: l.href, target: "_blank", rel: "noopener noreferrer", class: "view-link" }, l.label));
-        });
-        grid.append(el("article", { class: "card" }, [h3, meta, body, tags, actions]));
-      });
+function links(p) {
+  return p.links?.length ? el("div", { class: "links" }, p.links.map(link)) : null;
+}
+
+function chart(c) {
+  return el("div", { class: "chart" }, [
+    el("h4", {}, c.title),
+    c.note ? el("p", { class: "note" }, c.note) : null,
+    ...c.bars.map(b => {
+      const text = (c.decimals === undefined ? String(b.value) : b.value.toFixed(c.decimals)) + (c.unit || "");
+      const bar = el("div", { class: b.ours ? "bar ours" : "bar" }, [
+        el("div", {}, [el("span", {}, b.label), el("b", {}, text)]),
+        el("i", { "aria-hidden": "true" })
+      ]);
+      bar.style.setProperty("--w", `${b.value / c.max * 100}%`);
+      return bar;
+    })
+  ]);
+}
+
+function setIcon(button, playing) {
+  button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${playing ? ICON.pause : ICON.play}"/></svg>`;
+  button.setAttribute("aria-label", playing ? "Pause video" : "Play video");
+}
+
+// Clips play only while on screen, and stay paused once a visitor pauses them.
+const onScreen = new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting) target.pause();
+    else if (!still && !target.dataset.stopped) target.play().catch(() => {});
   }
-  makeTagFilters(items, "proj", draw);
-  draw(null);
-}
+}, { threshold: 0.3 });
 
-function openPdfModal(src) {
-  const modal = document.getElementById("pdf-modal");
-  const frame = document.getElementById("pdf-frame");
-  if (!modal || !frame) return;
-  frame.src = src;
-  modal.setAttribute("aria-hidden", "false");
-}
-
-function closePdfModal() {
-  const modal = document.getElementById("pdf-modal");
-  const frame = document.getElementById("pdf-frame");
-  if (!modal || !frame) return;
-  modal.setAttribute("aria-hidden", "true");
-  frame.src = "";
-}
-
-document.addEventListener("click", e => {
-  if (e.target && (e.target.hasAttribute?.("data-close") || e.target.closest?.("[data-close]"))) {
-    closePdfModal();
-  }
-});
-document.addEventListener("keydown", e => { if (e.key === "Escape") closePdfModal(); });
-
-function setupScrollSpy() {
-  const links = Array.from(document.querySelectorAll('[data-nav]'));
-  const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
-  const active = new Set();
-  const obs = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      const id = entry.target.getAttribute('id');
-      const link = links.find(a => a.getAttribute('href') === `#${id}`);
-      if (!link) return;
-      if (entry.isIntersecting) {
-        active.add(link);
-      } else {
-        active.delete(link);
-      }
-    });
-    links.forEach(l => l.classList.remove('active'));
-    const pick = links.find(l => active.has(l)) || null;
-    if (pick) pick.classList.add('active');
-  }, { rootMargin: '-40% 0px -55% 0px', threshold: [0, 1.0] });
-  sections.forEach(s => obs.observe(s));
-}
-
-function renderReadingSplit(reading) {
-  const cur = document.getElementById("reading-current");
-  const read = document.getElementById("reading-read");
-  if (!cur || !read) return;
-  cur.innerHTML = ""; read.innerHTML = "";
-  (reading || []).forEach(r => {
-    const a = el("a", { href: r.href, target: "_blank", rel: "noopener noreferrer" }, r.title);
-    const meta = el("div", { class: "meta" }, [
-      r.authors?.length ? r.authors.join(", ") : "",
-      r.source ? ` • ${r.source}` : "",
-      r.year ? ` • ${r.year}` : ""
-    ].join(""));
-    const li = el("li", {}, [a, meta]);
-    if ((r.status || "").toLowerCase() === "currently reading") cur.append(li);
-    else read.append(li);
+function video(m) {
+  const v = el("video", { src: m.src, poster: m.poster, width: m.width, height: m.height, loop: true, playsinline: true, preload: "none", "aria-label": m.alt });
+  v.muted = true;
+  const button = el("button", { type: "button" });
+  const sync = () => setIcon(button, !v.paused);
+  v.addEventListener("play", sync);
+  v.addEventListener("pause", sync);
+  button.addEventListener("click", () => {
+    if (v.paused) { delete v.dataset.stopped; v.play().catch(sync); }
+    else { v.dataset.stopped = "1"; v.pause(); }
   });
+  sync();
+  onScreen.observe(v);
+  return el("figure", {}, [
+    el("div", { class: "frame" }, [v, button]),
+    m.caption ? el("figcaption", {}, m.caption) : null
+  ]);
+}
+
+function details(d) {
+  if (!d) return null;
+  const f = d.figure;
+  const figure = f && el("figure", { class: f.narrow && "narrow" }, [
+    el("div", { class: f.narrow ? "" : "scroll" }, el("img", { src: f.src, width: f.width, height: f.height, loading: "lazy", alt: f.alt })),
+    el("figcaption", {}, f.caption)
+  ]);
+  return el("details", {}, [
+    el("summary", {}, "How it works and what we found"),
+    el("div", { class: d.chart || f?.narrow ? "more split" : "more" }, [
+      el("ul", {}, d.points.map(t => el("li", {}, t))),
+      d.chart ? chart(d.chart) : null,
+      figure || null
+    ])
+  ]);
+}
+
+function project(p) {
+  const title = el("h3", {}, p.links?.length ? link({ href: p.links[0].href, label: p.title }) : p.title);
+  if (p.compact) {
+    return el("article", { class: "compact", id: p.id }, [title, byline(p), el("p", { class: "finding" }, p.finding), links(p)]);
+  }
+  const stats = el("dl", { class: "stats" }, (p.stats || []).map(s =>
+    el("div", {}, [el("dt", {}, s.value), el("dd", {}, s.label)])));
+  return el("article", { class: "project", id: p.id }, [
+    p.media.type === "video" ? video(p.media) : chart(p.media),
+    el("div", {}, [title, byline(p), el("p", { class: "finding" }, p.finding), stats, links(p)]),
+    details(p.details)
+  ]);
+}
+
+function renderResearch(data) {
+  document.getElementById("intro").textContent = data.intro;
+  const nav = document.getElementById("theme-nav");
+  const host = document.getElementById("themes");
+  for (const t of data.themes) {
+    nav.append(el("a", { href: `#${t.id}` }, [t.title, el("span", {}, String(t.projects.length))]));
+    const full = t.projects.filter(p => !p.compact);
+    const compact = t.projects.filter(p => p.compact);
+    host.append(el("section", { class: "theme", id: t.id }, [
+      el("h2", {}, t.title),
+      ...full.map(project),
+      compact.length ? el("div", { class: "compact-list" }, compact.map(project)) : null
+    ]));
+  }
+}
+
+function renderReading(items) {
+  document.getElementById("reading-list").append(...items.map(r => el("li", {}, [
+    link({ href: r.href, label: r.title }),
+    el("span", { class: "muted small" }, [r.authors.join(", "), r.source, r.year].join(" · "))
+  ])));
 }
 
 async function boot() {
@@ -148,27 +141,18 @@ async function boot() {
     const [profile, research, reading] = await Promise.all([
       loadJSON("data/profile.json"),
       loadJSON("data/research.json"),
-      loadJSON("data/reading.json").catch(() => ([]))
+      loadJSON("data/reading.json").catch(() => [])
     ]);
-
-    const setText = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
-    setText("name", profile.name || "Shivam Mittal");
-    setText("footer-name", profile.name || "Shivam Mittal");
-    setText("tagline", profile.tagline || "");
-    setText("bio", profile.bio || "");
-    setText("year", String(new Date().getFullYear()));
-    const avatar = document.getElementById("avatar");
-    if (avatar && profile.avatar) avatar.src = profile.avatar;
-
-    renderSocialLinks(profile.links || []);
-    renderProjects(research || []);
-    renderReadingSplit(reading || []);
-    setupScrollSpy();
+    if (profile.avatar) document.getElementById("avatar").src = profile.avatar;
+    document.getElementById("year").textContent = new Date().getFullYear();
+    document.getElementById("footer-links").append(...profile.links.filter(l => l.label !== "Alt Email").map(link));
+    renderResearch(research);
+    renderReading(reading);
+    // The content arrives after load, so send deep links to the right project now.
+    if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   } catch (e) {
     console.error(e);
-    const content = document.querySelector(".content");
-    const warn = el("div", { class: "card" }, "Failed to load content. Please check your data/*.json files.");
-    content.prepend(warn);
+    document.getElementById("themes").append(el("p", {}, "The projects didn't load. Please refresh the page, or see them on GitHub at github.com/msritian."));
   }
 }
 
