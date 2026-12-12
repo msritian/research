@@ -640,9 +640,9 @@
         },
         {
           "id": "market-prediction",
-          "title": "Market Prediction with Vision-Language Models",
-          "when": "Ongoing",
-          "finding": "Can an AI agent forecast real events well enough to trade on them? We built a simulator that replays real prediction markets day by day, and a pipeline that trains a model to search the news before it answers.",
+          "title": "Market Prediction with Vision-Language Models and Reinforcement Learning Post-Training",
+          "when": "Spring 2026",
+          "finding": "We post-trained a language model with reinforcement learning to forecast real events: it learns when to search the news, what to look for, and how to reason to an answer. Alongside it, vision-language agents trade in simulated prediction markets by reading price charts, images and news.",
           "links": [
             {
               "label": "Code",
@@ -651,12 +651,12 @@
           ],
           "stats": [
             {
-              "value": "200",
-              "label": "resolved Polymarket questions collected for training and testing"
+              "value": "3 rewards",
+              "label": "combined in training: the right outcome, timely sources and enough of them"
             },
             {
-              "value": "1 second",
-              "label": "before each trading day is where the news stops, to keep the future hidden"
+              "value": "200",
+              "label": "resolved Polymarket questions collected for training and testing"
             }
           ],
           "media": {
@@ -683,10 +683,10 @@
           },
           "details": {
             "points": [
-              "Each simulated day, the agent reads recent news and a price chart, states how likely it thinks the event is, and decides to buy, sell or hold. Its notes carry over to the next day.",
-              "Keyword checks also look for articles that were updated later and give away the result.",
-              "For training, Qwen2.5-3B learns with reinforcement learning (GRPO) on top of Search-R1, using live web search limited by date.",
-              "This is ongoing. Testing the trained model on held-out markets is the next step, so there are no benchmark results yet."
+              "Post-training uses GRPO on Qwen2.5-3B, building on Search-R1. The model can search the live web several times before it commits to a yes or no.",
+              "I adapted the training code to fit on a single A100 GPU, by streaming weights between the trainer and the inference engine and moving optimizer state off the GPU.",
+              "The vision-language agent (GPT-4o, with a Qwen2.5-Omni version) sees a price chart, news images and articles each simulated day. It states how likely the event is, then buys, sells or holds, and its notes carry over to the next day.",
+              "The benchmark compares our approach with Search-R1 on accuracy, Brier score and log loss."
             ]
           }
         },
