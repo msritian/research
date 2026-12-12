@@ -393,7 +393,7 @@
     },
     {
       "id": "vision-language",
-      "title": "Vision and language",
+      "title": "Vision, language and efficient AI",
       "projects": [
         {
           "id": "sparsezip",
@@ -455,6 +455,8 @@
             ],
             "figure": {
               "src": "assets/media/sparsezip.webp",
+              "width": 446,
+              "height": 1020,
               "alt": "Flow chart of SparseZip from input image through scoring, selection and merging to the language model",
               "caption": "The SparseZip pipeline.",
               "narrow": true
@@ -517,6 +519,58 @@
               "Both models answer, and the answer with the lower perplexity wins.",
               "Larger left-to-right models are still strong: Qwen2.5-Coder 1.5B reaches 80.3% on its own.",
               "On exact-match infilling (SantaCoder-FIM), Qwen 0.5B stays ahead of the diffusion model, 64.9% against 56.0%."
+            ]
+          }
+        },
+        {
+          "id": "xnor-net",
+          "title": "XNOR-Net: Neural Networks with 1-Bit Weights",
+          "when": "Feb 2026",
+          "finding": "Storing each weight and activation as a single bit makes a network 32 times smaller, but usually costs a lot of accuracy. Better training won back 11 points of it.",
+          "stats": [
+            {
+              "value": "70% → 81%",
+              "label": "accuracy on CIFAR-10 after improving how the network is trained"
+            },
+            {
+              "value": "32×",
+              "label": "smaller weights, 9.2 MB down to 0.28 MB"
+            }
+          ],
+          "media": {
+            "type": "chart",
+            "title": "Accuracy on CIFAR-10",
+            "note": "All trained for 20 epochs.",
+            "max": 100,
+            "unit": "%",
+            "decimals": 2,
+            "bars": [
+              {
+                "label": "Full precision, 32-bit",
+                "value": 87.11
+              },
+              {
+                "label": "1-bit, improved training (ours)",
+                "value": 81.35,
+                "ours": true
+              },
+              {
+                "label": "1-bit, standard XNOR-Net",
+                "value": 70.35
+              }
+            ]
+          },
+          "links": [
+            {
+              "label": "Code",
+              "href": "https://github.com/msritian/edge-AI"
+            }
+          ],
+          "details": {
+            "points": [
+              "Three changes made the difference: shortcuts that carry full-precision signals around the 1-bit layers, scaling factors learned during training, and a full-precision teacher network to learn from.",
+              "I wrote the 1-bit convolution in C++. It packs 64 values into one machine word and replaces multiplication with XNOR and bit counting.",
+              "On its own, that kernel is 1.56× faster than the full-precision version. The whole network is still a little slower (1.74 s against 1.50 s per batch of 128) and uses more memory while running, because data is packed in Python between layers."
             ]
           }
         },
@@ -588,14 +642,53 @@
           "id": "market-prediction",
           "title": "Market Prediction with Vision-Language Models",
           "when": "Team project · Ongoing",
-          "compact": true,
-          "finding": "A simulator that tests whether AI agents can trade real prediction markets day by day, reading news and price charts while strict time cutoffs keep the future hidden. It is a testbed for post-training, reinforcement learning and agentic AI.",
+          "finding": "Can an AI agent forecast real events well enough to trade on them? We built a simulator that replays real prediction markets day by day, and a pipeline that trains a model to search the news before it answers.",
           "links": [
             {
               "label": "Code",
               "href": "https://github.com/msritian/Research-Lookahead-AI"
             }
-          ]
+          ],
+          "stats": [
+            {
+              "value": "200",
+              "label": "resolved Polymarket questions collected for training and testing"
+            },
+            {
+              "value": "1 second",
+              "label": "before each trading day is where the news stops, to keep the future hidden"
+            }
+          ],
+          "media": {
+            "type": "chart",
+            "title": "What the training reward counts",
+            "note": "Share of the reward for each answer.",
+            "max": 100,
+            "unit": "%",
+            "bars": [
+              {
+                "label": "Getting the outcome right",
+                "value": 60,
+                "ours": true
+              },
+              {
+                "label": "Using news from the right time window",
+                "value": 20
+              },
+              {
+                "label": "Using enough sources, but not too many",
+                "value": 20
+              }
+            ]
+          },
+          "details": {
+            "points": [
+              "Each simulated day, the agent reads recent news and a price chart, states how likely it thinks the event is, and decides to buy, sell or hold. Its notes carry over to the next day.",
+              "Keyword checks also look for articles that were updated later and give away the result.",
+              "For training, Qwen2.5-3B learns with reinforcement learning (GRPO) on top of Search-R1, using live web search limited by date.",
+              "This is ongoing. Testing the trained model on held-out markets is the next step, so there are no benchmark results yet."
+            ]
+          }
         },
         {
           "id": "video-retrieval",
